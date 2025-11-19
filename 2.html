@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>忙碌早晨：升級版</title>
+
+  <style>
+    body {
+      font-family: "Microsoft JhengHei", sans-serif;
+      background: linear-gradient(135deg, #fefcea, #f1da36);
+      text-align: center;
+      padding: 20px;
+    }
+
+    .game-container {
+      background-color: #ffffffcc;
+      padding: 25px;
+      border-radius: 15px;
+      box-shadow: 0 8px 15px rgba(0, 0, 0, 0.2);
+      width: 360px;
+      margin: 0 auto;
+      animation: fadeIn 0.8s;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    button {
+      padding: 12px 20px;
+      margin: 10px;
+      background-color: #ff9800;
+      color: white;
+      font-size: 16px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    button:hover {
+      background-color: #e68900;
+      transform: scale(1.05);
+    }
+
+    #progress-bar {
+      width: 100%;
+      background: #ddd;
+      border-radius: 10px;
+      height: 20px;
+      margin-bottom: 20px;
+    }
+
+    #progress-fill {
+      width: 0%;
+      height: 100%;
+      background: #4caf50;
+      border-radius: 10px;
+      transition: width 0.4s;
+    }
+
+    .task-card {
+      background: white;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 5px 10px rgba(0,0,0,0.15);
+      animation: fadeIn 0.5s;
+    }
+
+    .task-card h2 { margin-bottom: 10px; }
+  </style>
+</head>
+
+<body>
+  <div class="game-container">
+    <h1>🌞 忙碌早晨：升級版</h1>
+
+    <div id="progress-bar">
+      <div id="progress-fill"></div>
+    </div>
+
+    <div id="task-area"></div>
+
+    <div id="result" style="display:none;">
+      <h2>結果</h2>
+      <p id="result-text"></p>
+      <button onclick="restartGame()">再玩一次</button>
+    </div>
+  </div>
+
+  <!-- 這裡開始 JavaScript -->
+  <script>
+    // 任務資料
+    const tasks = [
+      {
+        title: "🚗 找車位",
+        options: [
+          { text: "近的停車位（可能被搶）", time: 12, risk: 40 },
+          { text: "遠的停車位（一定有）", time: 7, risk: 0 }
+        ]
+      },
+      {
+        title: "🍔 選早餐",
+        options: [
+          { text: "麵包（最快）", time: 3, risk: 0 },
+          { text: "三明治（中間）", time: 7, risk: 10 },
+          { text: "早餐店（可能排隊）", time: 15, risk: 50 }
+        ]
+      },
+      {
+        title: "🛣 路上狀況",
+        options: [
+          { text: "大路（可能塞車）", time: 5, risk: 40 },
+          { text: "小路（可能等紅燈）", time: 7, risk: 20 }
+        ]
+      }
+    ];
+
+    let current = 0;
+    let totalTime = 0;
+
+    function showTask() {
+      if (current >= tasks.length) return endGame();
+
+      const task = tasks[current];
+      const area = document.getElementById("task-area");
+
+      area.innerHTML = `
+        <div class="task-card">
+          <h2>${task.title}</h2>
+          ${task.options.map((o, i) => 
+            `<button onclick="choose(${i})">${o.text}</button>`
+          ).join("")}
+        </div>
+      `;
+
+      updateProgress();
+    }
+
+    function choose(index) {
+      const task = tasks[current];
+      const option = task.options[index];
+
+      let extra = 0;
+      if (Math.random() * 100 < option.risk) {
+        extra = Math.floor(Math.random() * 10) + 5;
+        alert("⚠️ 突發事件！多花了 " + extra + " 秒！");
+      }
+
+      totalTime += option.time + extra;
+      current++;
+      showTask();
+    }
+
+    function updateProgress() {
+      document.getElementById("progress-fill").style.width =
+        (current / tasks.length) * 100 + "%";
+    }
+
+    function endGame() {
+      document.getElementById("task-area").style.display = "none";
+      document.getElementById("result").style.display = "block";
+
+      let msg =
+        totalTime <= 60
+          ? `🎉 你準時到了！用了 ${totalTime} 秒！`
+          : `😱 你遲到了！用了 ${totalTime} 秒！`;
+
+      document.getElementById("result-text").innerText = msg;
+    }
+
+    function restartGame() {
+      current = 0;
+      totalTime = 0;
+      document.getElementById("result").style.display = "none";
+      document.getElementById("task-area").style.display = "block";
+      showTask();
+      updateProgress();
+    }
+
+    showTask();
+  </script>
+</body>
+</html>
